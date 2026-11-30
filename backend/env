@@ -1,0 +1,8 @@
+
+PORT=5000
+
+MONGO_URI=mongodb+srv://peddabavi_db_user:61Sgmrno6V5yMj2B@dbdata.ayo2plg.mongodb.net/college_election?retryWrites=true&w=majority
+
+JWT_SECRET=824616188a9bc2fdb3606acebd2fbc401039d4daa683342ea9ee5ea72fd8e4139e5860fe8509f49e1c48ab815a1366e26fdef84f55ef147c4ddbe69fd36758f8
+
+CLIENT_URL=http://localhost:5173
