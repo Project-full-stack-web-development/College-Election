@@ -71,200 +71,130 @@ export default function CreateElectionPage() {
 
   return (
     <div className="page-container">
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <h1 style={{ fontSize: '1.25rem', fontWeight: 700 }}>Create Election List</h1>
+      <div className="card stack-md">
+        <div className="row-between">
+          <h1 className="section-title">Create Election List</h1>
           <button
             type="button"
             onClick={() => navigate('/admin/dashboard')}
-            className="btn btn-secondary"
-            style={{ padding: '6px 10px', fontSize: '0.8rem' }}
+            className="btn btn-secondary btn-sm"
           >
             ← Back
           </button>
         </div>
 
-        {error && (
-          <div
-            className="badge badge-danger"
-            style={{ width: '100%', padding: '10px 12px', borderRadius: 10, marginBottom: 14 }}
-          >
-            {error}
-          </div>
-        )}
+        {error && <div className="alert alert-danger">{error}</div>}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
-              Election Title *
-            </label>
+        <form onSubmit={handleSubmit} className="stack-md">
+          <div className="form-group">
+            <label className="form-label">Election Title *</label>
             <input
               type="text"
+              className="form-input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. College President 2026"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)' }}
             />
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
-              Position *
-            </label>
+          <div className="form-group">
+            <label className="form-label">Position *</label>
             <input
               type="text"
+              className="form-input"
               value={position}
               onChange={(e) => setPosition(e.target.value)}
               placeholder="e.g. Student Body President"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)' }}
             />
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
-              Department / Term *
-            </label>
+          <div className="form-group">
+            <label className="form-label">Department / Term *</label>
             <input
               type="text"
+              className="form-input"
               value={departmentOrTerm}
               onChange={(e) => setDepartmentOrTerm(e.target.value)}
               placeholder="e.g. All Departments • Fall 2026"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)' }}
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
-                Start Date *
-              </label>
+          <div className="grid-2">
+            <div className="form-group">
+              <label className="form-label">Start Date *</label>
               <input
                 type="date"
+                className="form-input"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                style={{ width: '100%', padding: '10px 10px', borderRadius: 10, border: '1px solid var(--border)' }}
               />
             </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
-                End Date *
-              </label>
+            <div className="form-group">
+              <label className="form-label">End Date *</label>
               <input
                 type="date"
+                className="form-input"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                style={{ width: '100%', padding: '10px 10px', borderRadius: 10, border: '1px solid var(--border)' }}
               />
             </div>
           </div>
 
-          <div>
-            <label style={{ display: 'block', fontSize: '0.82rem', fontWeight: 600, marginBottom: 4 }}>
-              Description / Rules
-            </label>
+          <div className="form-group">
+            <label className="form-label">Description / Rules</label>
             <textarea
               rows={2}
+              className="form-textarea"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Brief guidelines or eligibility details..."
-              style={{ width: '100%', padding: '10px 12px', borderRadius: 10, border: '1px solid var(--border)' }}
             />
           </div>
 
-          {/* Candidates Section */}
-          <div style={{ marginTop: 4 }}>
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 8,
-              }}
-            >
-              <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Candidates *</span>
+          <div className="stack-sm">
+            <div className="row-between">
+              <span className="form-label">Candidates *</span>
               <button
                 type="button"
                 onClick={addCandidateRow}
-                style={{
-                  background: 'var(--primary-soft)',
-                  color: 'var(--primary)',
-                  border: 'none',
-                  borderRadius: 8,
-                  padding: '5px 10px',
-                  fontSize: '0.8rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
+                className="btn btn-soft btn-sm"
               >
                 + Add Candidate
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {candidates.map((cand, index) => (
-                <div
-                  key={index}
-                  style={{
-                    padding: 10,
-                    borderRadius: 10,
-                    background: 'var(--bg-page)',
-                    border: '1px solid var(--border)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 6,
-                  }}
-                >
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <input
-                      type="text"
-                      value={cand.name}
-                      onChange={(e) => updateCandidate(index, 'name', e.target.value)}
-                      placeholder={`Candidate ${index + 1} Name`}
-                      style={{
-                        flex: 1,
-                        padding: '8px 10px',
-                        borderRadius: 8,
-                        border: '1px solid var(--border)',
-                        fontSize: '0.88rem',
-                      }}
-                    />
-                    {candidates.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeCandidateRow(index)}
-                        style={{
-                          border: 'none',
-                          background: 'var(--danger-bg)',
-                          color: 'var(--danger-text)',
-                          borderRadius: 8,
-                          padding: '0 10px',
-                          cursor: 'pointer',
-                          fontWeight: 700,
-                        }}
-                      >
-                        ✕
-                      </button>
-                    )}
-                  </div>
+            {candidates.map((cand, index) => (
+              <div key={index} className="candidate-builder-box">
+                <div className="row-center">
                   <input
                     type="text"
-                    value={cand.subtitleOrParty}
-                    onChange={(e) => updateCandidate(index, 'subtitleOrParty', e.target.value)}
-                    placeholder="Department / Slogan / Party (optional)"
-                    style={{
-                      width: '100%',
-                      padding: '8px 10px',
-                      borderRadius: 8,
-                      border: '1px solid var(--border)',
-                      fontSize: '0.84rem',
-                    }}
+                    className="form-input"
+                    value={cand.name}
+                    onChange={(e) => updateCandidate(index, 'name', e.target.value)}
+                    placeholder={`Candidate ${index + 1} Name`}
                   />
+                  {candidates.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeCandidateRow(index)}
+                      className="btn btn-danger btn-sm"
+                    >
+                      ✕
+                    </button>
+                  )}
                 </div>
-              ))}
-            </div>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={cand.subtitleOrParty}
+                  onChange={(e) => updateCandidate(index, 'subtitleOrParty', e.target.value)}
+                  placeholder="Department / Slogan / Party (optional)"
+                />
+              </div>
+            ))}
           </div>
 
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem', marginTop: 4 }}>
+          <label className="checkbox-row">
             <input
               type="checkbox"
               checked={allowNota}
@@ -273,7 +203,7 @@ export default function CreateElectionPage() {
             Include NOTA (None of the Above) option on ballot
           </label>
 
-          <button type="submit" className="btn btn-primary btn-block" disabled={submitting} style={{ marginTop: 6 }}>
+          <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
             {submitting ? 'Creating...' : 'Create Election List ✓'}
           </button>
         </form>
