@@ -32,88 +32,45 @@ export default function ProfilePage() {
     { label: 'Department / Area', value: user?.departmentOrArea || '—' },
   ];
 
+  const initials = (user?.name || 'U')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <div className="page-container">
-      <div className="card">
-        <div style={{ textAlign: 'center', marginBottom: 18 }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              background: 'var(--primary-soft)',
-              color: 'var(--primary)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1.2rem',
-              marginBottom: 8,
-            }}
-          >
-            {(user?.name || 'U')
-              .split(' ')
-              .map((p) => p[0])
-              .join('')
-              .slice(0, 2)
-              .toUpperCase()}
-          </div>
-          <h1 style={{ fontSize: '1.3rem', fontWeight: 700 }}>My Profile</h1>
-          <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)', textTransform: 'capitalize' }}>
-            {user?.role || 'Voter'} Account
-          </p>
+      <div className="card stack-lg">
+        <div className="text-center">
+          <div className="profile-avatar">{initials}</div>
+          <h1 className="dashboard-title">My Profile</h1>
+          <p className="text-muted">{user?.role || 'Voter'} Account</p>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
+        <div className="stack-sm">
           {fields.map((item) => (
-            <div
-              key={item.label}
-              style={{
-                padding: '10px 12px',
-                borderRadius: 10,
-                background: 'var(--bg-page)',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-                {item.label}
-              </div>
-              <div style={{ fontSize: '0.92rem', fontWeight: 600 }}>{item.value}</div>
+            <div key={item.label} className="sub-panel">
+              <div className="field-label">{item.label}</div>
+              <div className="field-value">{item.value}</div>
             </div>
           ))}
         </div>
 
-        {/* Status Badges */}
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '12px',
-            borderRadius: 12,
-            background: 'var(--bg-subtle)',
-            marginBottom: 10,
-          }}
-        >
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Voter ID Status</span>
-          <span className="badge badge-verified">{user?.voterIdStatus || 'Verified'}</span>
-        </div>
+        <div className="stack-sm">
+          <div className="subtle-panel row-between">
+            <span className="form-label">Voter ID Status</span>
+            <span className="badge badge-verified">
+              {user?.voterIdStatus || 'Verified'}
+            </span>
+          </div>
 
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            padding: '12px',
-            borderRadius: 12,
-            background: 'var(--bg-subtle)',
-            marginBottom: 18,
-          }}
-        >
-          <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Election Status</span>
-          <span className="badge badge-open">
-            Voted in {votedCount} / {openCount} Open
-          </span>
+          <div className="subtle-panel row-between">
+            <span className="form-label">Election Status</span>
+            <span className="badge badge-open">
+              Voted in {votedCount} / {openCount} Open
+            </span>
+          </div>
         </div>
 
         <button
