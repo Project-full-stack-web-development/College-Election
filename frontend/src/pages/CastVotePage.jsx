@@ -8,7 +8,7 @@ export default function CastVotePage() {
   const navigate = useNavigate();
 
   const [election, setElection] = useState(null);
-  const [selectedChoice, setSelectedChoice] = useState(''); // candidate._id or 'NOTA'
+  const [selectedChoice, setSelectedChoice] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -63,7 +63,7 @@ export default function CastVotePage() {
     return (
       <div className="page-container">
         <div className="card">
-          <p style={{ color: 'var(--text-muted)' }}>Loading ballot...</p>
+          <p className="text-muted">Loading ballot...</p>
         </div>
       </div>
     );
@@ -71,47 +71,21 @@ export default function CastVotePage() {
 
   return (
     <div className="page-container">
-      <div className="card">
-        <span className="badge badge-open" style={{ marginBottom: 8 }}>
-          OFFICIAL BALLOT
-        </span>
-        <h1 style={{ fontSize: '1.3rem', fontWeight: 700 }}>Cast Your Vote</h1>
-        {election && (
-          <p
-            style={{
-              fontSize: '0.88rem',
-              color: 'var(--text-muted)',
-              marginBottom: 16,
-            }}
-          >
-            {election.title} • {election.position}
-          </p>
-        )}
+      <div className="card stack-lg">
+        <div>
+          <span className="badge badge-open">OFFICIAL BALLOT</span>
+          <h1 className="ballot-title">Cast Your Vote</h1>
+          {election && (
+            <p className="text-muted">
+              {election.title} • {election.position}
+            </p>
+          )}
+        </div>
 
-        {error && (
-          <div
-            className="badge badge-danger"
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 10,
-              marginBottom: 14,
-              textAlign: 'left',
-            }}
-          >
-            {error}
-          </div>
-        )}
+        {error && <div className="alert alert-danger">{error}</div>}
 
         {election && (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-              marginBottom: 18,
-            }}
-          >
+          <div className="stack-sm">
             {election.candidates.map((candidate) => (
               <CandidateCard
                 key={candidate._id}
@@ -134,30 +108,15 @@ export default function CastVotePage() {
           </div>
         )}
 
-        {/* Confirmation Box */}
         {confirmOpen && (
-          <div
-            style={{
-              padding: 14,
-              borderRadius: 12,
-              background: 'var(--bg-subtle)',
-              marginBottom: 16,
-            }}
-          >
-            <p
-              style={{
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                marginBottom: 10,
-              }}
-            >
+          <div className="confirm-box">
+            <p className="confirm-text">
               Confirm your vote? Once submitted, it cannot be changed.
             </p>
-            <div style={{ display: 'flex', gap: 10 }}>
+            <div className="grid-2">
               <button
                 type="button"
-                className="btn btn-secondary"
-                style={{ flex: 1, padding: '9px 12px', fontSize: '0.85rem' }}
+                className="btn btn-secondary btn-sm"
                 onClick={() => setConfirmOpen(false)}
                 disabled={submitting}
               >
@@ -165,8 +124,7 @@ export default function CastVotePage() {
               </button>
               <button
                 type="button"
-                className="btn btn-primary"
-                style={{ flex: 1, padding: '9px 12px', fontSize: '0.85rem' }}
+                className="btn btn-primary btn-sm"
                 onClick={handleConfirmVote}
                 disabled={submitting}
               >
@@ -176,13 +134,11 @@ export default function CastVotePage() {
           </div>
         )}
 
-        {/* Footer Actions */}
-        <div style={{ display: 'flex', gap: 10 }}>
+        <div className="grid-2">
           <button
             type="button"
             onClick={() => navigate('/elections')}
             className="btn btn-secondary"
-            style={{ flex: 1 }}
             disabled={submitting}
           >
             ← Back
@@ -191,7 +147,6 @@ export default function CastVotePage() {
             type="button"
             onClick={() => setConfirmOpen(true)}
             className="btn btn-primary"
-            style={{ flex: 1 }}
             disabled={!selectedChoice || submitting}
           >
             Submit ✓
