@@ -1,0 +1,14 @@
+@import './styles/variables.css';
+@import './styles/reset.css';
+@import './styles/layout.css';
+@import './styles/cards.css';
+@import './styles/buttons.css';
+@import './styles/badges.css';
+@import './styles/forms.css';
+@import './styles/navbar.css';
+@import './styles/auth.css';
+@import './styles/dashboard.css';
+@import './styles/elections.css';
+@import './styles/ballot.css';
+@import './styles/results.css';
+@import './styles/profile.css';
