@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 const express = require('express');
 const cors = require('cors');
 const { getElections, saveElections } = require('./utils/storage');
@@ -134,3 +135,65 @@ app.post('/elections/:id/reset', (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
+=======
+require('dotenv').config();
+
+const express = require('express');
+const cors = require('cors');
+const mongoose = require('mongoose');
+
+const authRouter = require('./routers/authRouter');
+const electionRouter = require('./routers/electionRoutes');
+const userRouter = require('./routers/userRoutes');
+
+const app = express();
+
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+}));
+
+app.use(express.json());
+
+app.get('/', (req, res) => {
+  res.json({
+    message: 'CampusVote API is running',
+    database: mongoose.connection.readyState === 1
+      ? 'Connected'
+      : 'Disconnected',
+  });
+});
+
+app.use('/api/auth', authRouter);
+app.use('/api/elections', electionRouter);
+app.use('/api/users', userRouter);
+
+app.use((req, res) => {
+  res.status(404).json({
+    message: 'Route not found',
+  });
+});
+
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+  try {
+    if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
+      throw new Error('Missing MONGO_URI or JWT_SECRET');
+    }
+
+    await mongoose.connect(process.env.MONGO_URI);
+
+    console.log('MongoDB connected successfully');
+
+    app.listen(PORT, () => {
+      console.log(`CampusVote running at http://localhost:${PORT}`);
+    });
+
+  } catch (error) {
+    console.error('Server startup failed:', error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
+>>>>>>> 041f5dd (Update project files)
