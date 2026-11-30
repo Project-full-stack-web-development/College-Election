@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import Header from '../components/Header';
 
 export default function StudentDashboard() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [elections, setElections] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -27,115 +27,76 @@ export default function StudentDashboard() {
   const pendingVotes = openElections.filter((e) => !e.hasVoted);
   const featuredElection = openElections[0] || elections[0];
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
-
   return (
     <div className="page-container">
-      {/* Top Bar */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 16,
-        }}
-      >
-        <div>
-          <span style={{ fontWeight: 700, fontSize: '1.05rem' }}>College Elections</span>
-        </div>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <Link to="/profile" className="btn btn-secondary" style={{ padding: '7px 12px', fontSize: '0.82rem' }}>
-            My Profile
-          </Link>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="btn"
-            style={{
-              padding: '7px 12px',
-              fontSize: '0.82rem',
-              background: 'var(--danger-bg)',
-              color: 'var(--danger-text)',
-            }}
-          >
-            Logout
-          </button>
-        </div>
-      </div>
+      <Header />
 
-      {/* Greeting & Overview Card */}
-      <div className="card" style={{ marginBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-          <div>
-            <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
-              STUDENT PORTAL
-            </p>
-            <h1 style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-              Hello, {user?.name || 'Student'}!
-            </h1>
-            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-              {user?.departmentOrArea || 'General Voter'} • ID: {user?.userId}
-            </p>
+      <div className="stack-lg">
+        <div className="card stack-md">
+          <div className="row-between">
+            <div>
+              <p className="text-xs">STUDENT PORTAL</p>
+              <h1 className="dashboard-title">Hello, {user?.name || 'Student'}!</h1>
+              <p className="text-muted">
+                {user?.departmentOrArea || 'General Voter'} • ID: {user?.userId}
+              </p>
+            </div>
+            <span className={`badge ${pendingVotes.length > 0 ? 'badge-not-voted' : 'badge-open'}`}>
+              {pendingVotes.length > 0 ? `${pendingVotes.length} Not Voted` : 'All Caught Up'}
+            </span>
           </div>
-          <span className={`badge ${pendingVotes.length > 0 ? 'badge-not-voted' : 'badge-open'}`}>
-            {pendingVotes.length > 0 ? `${pendingVotes.length} Not Voted` : 'All Caught Up'}
-          </span>
-        </div>
 
-        <div style={{ marginTop: 16 }}>
           <Link to="/elections" className="btn btn-primary btn-block">
             Browse Active Elections ({openElections.length} Open)
           </Link>
         </div>
-      </div>
 
-      {/* Election Overview */}
-      <div className="card" style={{ marginBottom: 16 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <h2 style={{ fontSize: '1rem', fontWeight: 700 }}>Election Overview</h2>
-          <Link to="/elections" style={{ fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600 }}>
-            View All
-          </Link>
-        </div>
-
-        {loading ? (
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Loading elections...</p>
-        ) : featuredElection ? (
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-              <strong>{featuredElection.title}</strong>
-              <span className={`badge ${featuredElection.status === 'open' ? 'badge-open' : 'badge-closed'}`}>
-                {featuredElection.status === 'open' ? 'Voting Open' : 'Voting Closed'}
-              </span>
-            </div>
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-              Position: {featuredElection.position} • {featuredElection.departmentOrTerm}
-            </p>
-            <div style={{ display: 'flex', gap: 10 }}>
-              {featuredElection.status === 'open' && !featuredElection.hasVoted && (
-                <Link
-                  to={`/elections/${featuredElection._id}/vote`}
-                  className="btn btn-primary"
-                  style={{ flex: 1, padding: '10px 14px', fontSize: '0.88rem' }}
-                >
-                  Cast Your Vote
-                </Link>
-              )}
-              <Link
-                to={`/elections/${featuredElection._id}/results`}
-                className="btn btn-dark"
-                style={{ flex: 1, padding: '10px 14px', fontSize: '0.88rem' }}
-              >
-                View Results
-              </Link>
-            </div>
+        <div className="card stack-md">
+          <div className="row-between">
+            <h2 className="section-title">Election Overview</h2>
+            <Link to="/elections" className="link-btn">
+              View All
+            </Link>
           </div>
-        ) : (
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>No elections published yet.</p>
-        )}
+
+          {loading ? (
+            <p className="text-muted">Loading elections...</p>
+          ) : featuredElection ? (
+            <div className="stack-sm">
+              <div className="row-between">
+                <span className="featured-title">{featuredElection.title}</span>
+                <span
+                  className={`badge ${
+                    featuredElection.status === 'open' ? 'badge-open' : 'badge-closed'
+                  }`}
+                >
+                  {featuredElection.status === 'open' ? 'Voting Open' : 'Voting Closed'}
+                </span>
+              </div>
+              <p className="text-muted">
+                Position: {featuredElection.position} • {featuredElection.departmentOrTerm}
+              </p>
+              <div className="election-actions">
+                {featuredElection.status === 'open' && !featuredElection.hasVoted && (
+                  <Link
+                    to={`/elections/${featuredElection._id}/vote`}
+                    className="btn btn-primary btn-sm btn-grow"
+                  >
+                    Cast Your Vote
+                  </Link>
+                )}
+                <Link
+                  to={`/elections/${featuredElection._id}/results`}
+                  className="btn btn-dark btn-sm btn-grow"
+                >
+                  View Results
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <p className="text-muted">No elections published yet.</p>
+          )}
+        </div>
       </div>
     </div>
   );
