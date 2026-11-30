@@ -29,52 +29,32 @@ export default function ElectionResultsPage() {
   return (
     <div className="page-container">
       <div className="card">
-        <div style={{ textAlign: 'center', marginBottom: 16 }}>
-          <span className="badge badge-open" style={{ marginBottom: 6 }}>
-            ELECTION RESULTS
-          </span>
-          <h1 style={{ fontSize: '1.35rem', fontWeight: 700 }}>
+        <div className="text-center stack-sm">
+          <div>
+            <span className="badge badge-open">ELECTION RESULTS</span>
+          </div>
+          <h1 className="dashboard-title">
             {data?.election?.title || 'Vote Tally'}
           </h1>
           {data?.election && (
-            <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+            <p className="text-muted">
               {data.election.position} • {data.election.departmentOrTerm}
             </p>
           )}
         </div>
 
-        {error && (
-          <div
-            className="badge badge-danger"
-            style={{ width: '100%', padding: '10px 12px', borderRadius: 10, marginBottom: 14 }}
-          >
-            {error}
-          </div>
-        )}
+        {error && <div className="alert alert-danger">{error}</div>}
 
         {loading ? (
-          <p style={{ color: 'var(--text-muted)', textAlign: 'center' }}>Calculating results...</p>
+          <p className="text-muted text-center">Calculating results...</p>
         ) : data ? (
           <>
-            {/* Winner / Leading Banner */}
-            <div
-              style={{
-                background: 'linear-gradient(135deg, #5b3df5 0%, #7c3aed 100%)',
-                color: '#fff',
-                borderRadius: 16,
-                padding: 18,
-                marginBottom: 18,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 12,
-              }}
-            >
+            <div className="winner-banner">
               <div>
-                <div style={{ fontSize: '0.75rem', opacity: 0.9, fontWeight: 600, letterSpacing: 0.4 }}>
+                <div className="winner-label">
                   {data.election.status === 'closed' ? 'FINAL WINNER' : 'CURRENT LEADER'}
                 </div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 700, marginTop: 2 }}>
+                <div className="winner-name">
                   {data.summary.winner
                     ? data.summary.winner.name
                     : data.summary.isTie
@@ -82,82 +62,38 @@ export default function ElectionResultsPage() {
                     : 'No Votes Cast Yet'}
                 </div>
                 {data.summary.winner && (
-                  <div style={{ fontSize: '0.85rem', opacity: 0.92, marginTop: 2 }}>
+                  <div className="winner-votes">
                     {data.summary.winner.votesCount} votes ({data.summary.winner.percentage}%)
                   </div>
                 )}
               </div>
-              <div
-                style={{
-                  width: 46,
-                  height: 46,
-                  borderRadius: 12,
-                  background: 'rgba(255,255,255,0.18)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '1.3rem',
-                  flexShrink: 0,
-                }}
-              >
-                🏆
-              </div>
+              <div className="trophy-box">🏆</div>
             </div>
 
-            {/* Vote Breakdown */}
-            <div style={{ marginBottom: 18 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  marginBottom: 10,
-                }}
-              >
-                <h2 style={{ fontSize: '0.98rem', fontWeight: 700 }}>Vote Breakdown</h2>
-                <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                  {data.summary.totalVotes} Total Votes
-                </span>
+            <div className="stack-md">
+              <div className="row-between">
+                <h2 className="section-title">Vote Breakdown</h2>
+                <span className="text-xs">{data.summary.totalVotes} Total Votes</span>
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="stack-md">
                 {data.breakdown.map((item) => (
                   <div key={item._id}>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        fontSize: '0.88rem',
-                        marginBottom: 5,
-                      }}
-                    >
-                      <span style={{ fontWeight: 600 }}>
-                        {item.name}{' '}
-                        {item.subtitleOrParty ? (
-                          <span style={{ fontWeight: 400, color: 'var(--text-muted)' }}>
-                            • {item.subtitleOrParty}
-                          </span>
-                        ) : null}
+                    <div className="result-row-header">
+                      <span>
+                        <strong>{item.name}</strong>{' '}
+                        {item.subtitleOrParty && (
+                          <span className="text-muted">• {item.subtitleOrParty}</span>
+                        )}
                       </span>
-                      <span style={{ fontWeight: 700, color: 'var(--primary)' }}>
+                      <span className="result-percent">
                         {item.percentage}% ({item.votesCount})
                       </span>
                     </div>
-                    <div
-                      style={{
-                        height: 8,
-                        borderRadius: 999,
-                        background: 'var(--bg-subtle)',
-                        overflow: 'hidden',
-                      }}
-                    >
+                    <div className="progress-track">
                       <div
-                        style={{
-                          width: `${item.percentage}%`,
-                          height: '100%',
-                          borderRadius: 999,
-                          background: item.isNota ? '#94a3b8' : 'var(--primary)',
-                        }}
+                        className={`progress-fill ${item.isNota ? 'nota' : ''}`}
+                        style={{ width: `${item.percentage}%` }}
                       />
                     </div>
                   </div>
@@ -165,26 +101,14 @@ export default function ElectionResultsPage() {
               </div>
             </div>
 
-            {/* Summary Stats */}
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: 10,
-                background: 'var(--bg-page)',
-                padding: 12,
-                borderRadius: 12,
-                marginBottom: 18,
-                textAlign: 'center',
-              }}
-            >
+            <div className="stats-box">
               <div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Total Votes</div>
-                <div style={{ fontSize: '1.05rem', fontWeight: 700 }}>{data.summary.totalVotes}</div>
+                <div className="text-xs">Total Votes</div>
+                <div className="stat-value">{data.summary.totalVotes}</div>
               </div>
               <div>
-                <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Voter Turnout</div>
-                <div style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--success-text)' }}>
+                <div className="text-xs">Voter Turnout</div>
+                <div className="stat-value success">
                   {data.summary.turnoutPercentage}%
                 </div>
               </div>
