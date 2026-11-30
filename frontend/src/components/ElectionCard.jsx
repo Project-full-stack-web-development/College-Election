@@ -11,15 +11,7 @@ export default function ElectionCard({
 
   return (
     <div className="card">
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 8,
-          marginBottom: 8,
-        }}
-      >
+      <div className="row-between">
         <span className={`badge ${isOpen ? 'badge-open' : 'badge-closed'}`}>
           {isOpen ? 'Voting Open' : 'Voting Closed'}
         </span>
@@ -35,44 +27,18 @@ export default function ElectionCard({
         )}
       </div>
 
-      <h2 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 4 }}>
-        {election.title}
-      </h2>
-      <p
-        style={{
-          fontSize: '0.85rem',
-          color: 'var(--text-muted)',
-          marginBottom: 10,
-        }}
-      >
+      <h2 className="election-title">{election.title}</h2>
+      <p className="election-meta">
         {election.position} • {election.departmentOrTerm}
       </p>
 
-      {election.description && (
-        <p
-          style={{
-            fontSize: '0.85rem',
-            color: 'var(--text-muted)',
-            marginBottom: 12,
-          }}
-        >
-          {election.description}
-        </p>
-      )}
+      {election.description && <p className="election-meta">{election.description}</p>}
 
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 10,
-          marginTop: 8,
-        }}
-      >
+      <div className="election-actions">
         {canVote && (
           <Link
             to={`/elections/${election._id}/vote`}
-            className="btn btn-primary"
-            style={{ flex: 1, padding: '10px 14px', fontSize: '0.88rem' }}
+            className="btn btn-primary btn-sm btn-grow"
           >
             Cast Your Vote →
           </Link>
@@ -83,25 +49,15 @@ export default function ElectionCard({
             type="button"
             onClick={() => onToggleStatus(election)}
             disabled={toggling}
-            className="btn btn-secondary"
-            style={{ padding: '10px 12px', fontSize: '0.85rem' }}
+            className="btn btn-secondary btn-sm"
           >
-            {toggling
-              ? 'Updating...'
-              : isOpen
-              ? 'Close Voting'
-              : 'Open Voting'}
+            {toggling ? 'Updating...' : isOpen ? 'Close Voting' : 'Open Voting'}
           </button>
         )}
 
         <Link
           to={`/elections/${election._id}/results`}
-          className="btn btn-dark"
-          style={{
-            flex: canVote ? 0 : 1,
-            padding: '10px 14px',
-            fontSize: '0.88rem',
-          }}
+          className={`btn btn-dark btn-sm ${canVote ? '' : 'btn-grow'}`}
         >
           View Results
         </Link>
