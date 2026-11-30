@@ -6,7 +6,7 @@ export default function VotersListPage() {
   const navigate = useNavigate();
 
   const [voters, setVoters] = useState([]);
-  const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'Pending' | 'Verified'
+  const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [actionId, setActionId] = useState('');
   const [error, setError] = useState('');
@@ -83,32 +83,23 @@ export default function VotersListPage() {
 
   return (
     <div className="page-container">
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          marginBottom: 14,
-        }}
-      >
+      <div className="row-between">
         <div>
-          <h1 style={{ fontSize: '1.3rem', fontWeight: 700 }}>Voters List</h1>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+          <h1 className="dashboard-title">Voters List</h1>
+          <p className="text-xs">
             {voters.length} total • {pendingCount} pending approval
           </p>
         </div>
         <button
           type="button"
           onClick={() => navigate('/admin/dashboard')}
-          className="btn btn-secondary"
-          style={{ padding: '7px 12px', fontSize: '0.82rem' }}
+          className="btn btn-secondary btn-sm"
         >
           ← Back
         </button>
       </div>
 
-      {/* Filter Pills */}
-      <div style={{ display: 'flex', gap: 8, marginBottom: 14 }}>
+      <div className="pill-tabs">
         {[
           { key: 'all', label: 'All' },
           { key: 'Pending', label: `Pending (${pendingCount})` },
@@ -118,91 +109,36 @@ export default function VotersListPage() {
             key={tab.key}
             type="button"
             onClick={() => setStatusFilter(tab.key)}
-            className="btn"
-            style={{
-              padding: '7px 12px',
-              fontSize: '0.8rem',
-              background:
-                statusFilter === tab.key ? 'var(--primary)' : 'var(--bg-surface)',
-              color: statusFilter === tab.key ? '#fff' : 'var(--text-muted)',
-              border: '1px solid var(--border)',
-            }}
+            className={`pill-tab ${statusFilter === tab.key ? 'active' : ''}`}
           >
             {tab.label}
           </button>
         ))}
       </div>
 
-      {error && (
-        <div
-          className="badge badge-danger"
-          style={{
-            width: '100%',
-            padding: '10px 12px',
-            borderRadius: 10,
-            marginBottom: 12,
-            textAlign: 'left',
-          }}
-        >
-          {error}
-        </div>
-      )}
-
-      {successMsg && (
-        <div
-          className="badge badge-open"
-          style={{
-            width: '100%',
-            padding: '10px 12px',
-            borderRadius: 10,
-            marginBottom: 12,
-            textAlign: 'left',
-          }}
-        >
-          {successMsg}
-        </div>
-      )}
+      {error && <div className="alert alert-danger">{error}</div>}
+      {successMsg && <div className="alert alert-success">{successMsg}</div>}
 
       {loading ? (
         <div className="card">
-          <p style={{ color: 'var(--text-muted)' }}>Loading voters...</p>
+          <p className="text-muted">Loading voters...</p>
         </div>
       ) : filteredVoters.length === 0 ? (
-        <div className="card" style={{ textAlign: 'center' }}>
-          <p style={{ color: 'var(--text-muted)' }}>
-            No users found for this filter.
-          </p>
+        <div className="card text-center">
+          <p className="text-muted">No users found for this filter.</p>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div className="stack-sm">
           {filteredVoters.map((voter) => {
             const voterStatus = voter.voterIdStatus || 'Verified';
             const isVerified = voterStatus === 'Verified';
             const isBusy = actionId === String(voter._id);
 
             return (
-              <div
-                key={voter._id}
-                className="card"
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 10,
-                  padding: 14,
-                }}
-              >
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      marginBottom: 4,
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    <strong style={{ fontSize: '0.95rem' }}>{voter.name}</strong>
+              <div key={voter._id} className="card card-compact voter-row">
+                <div className="voter-info">
+                  <div className="voter-header">
+                    <strong>{voter.name}</strong>
                     <span
                       className={`badge ${
                         isVerified ? 'badge-open' : 'badge-not-voted'
@@ -210,40 +146,22 @@ export default function VotersListPage() {
                     >
                       {voterStatus}
                     </span>
-                    <span
-                      className="badge"
-                      style={{
-                        background: 'var(--bg-subtle)',
-                        color: 'var(--text-muted)',
-                      }}
-                    >
-                      {voter.role}
-                    </span>
+                    <span className="badge badge-neutral">{voter.role}</span>
                   </div>
-                  <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+                  <div className="text-xs">
                     ID: {voter.userId}
-                    {voter.departmentOrArea ? ` • ${voter.departmentOrArea}` : ''}
+                    {voter.departmentOrArea ? `  ${voter.departmentOrArea}` : ''}
                   </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                    {voter.email}
-                  </div>
+                  <div className="text-xs">{voter.email}</div>
                 </div>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    flexShrink: 0,
-                  }}
-                >
+                <div className="row-center">
                   {voter.role === 'student' && !isVerified && (
                     <button
                       type="button"
                       onClick={() => handleApproveVoter(voter)}
                       disabled={isBusy}
-                      className="btn btn-primary"
-                      style={{ padding: '7px 11px', fontSize: '0.8rem' }}
+                      className="btn btn-primary btn-sm"
                     >
                       {isBusy ? '...' : 'Accept'}
                     </button>
@@ -254,13 +172,7 @@ export default function VotersListPage() {
                     onClick={() => handleDeleteVoter(voter)}
                     disabled={isBusy}
                     title={`Delete ${voter.name}`}
-                    className="btn"
-                    style={{
-                      padding: '7px 10px',
-                      fontSize: '0.8rem',
-                      background: 'var(--danger-bg)',
-                      color: 'var(--danger-text)',
-                    }}
+                    className="btn btn-danger btn-sm"
                   >
                     ✕
                   </button>
