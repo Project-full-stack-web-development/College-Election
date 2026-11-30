@@ -1,0 +1,78 @@
+/* Cast Vote & Candidate Selection Cards */
+.ballot-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.candidate-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.candidate-option.nota {
+  border-style: dashed;
+  background: var(--bg-page);
+}
+
+.candidate-option.selected {
+  border: 2px solid var(--primary);
+  background: var(--primary-soft);
+}
+
+.candidate-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.candidate-option.selected .candidate-avatar {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.candidate-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.candidate-name {
+  font-weight: 700;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+}
+
+.candidate-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.confirm-box {
+  background: var(--bg-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.confirm-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
