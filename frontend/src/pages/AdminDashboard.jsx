@@ -1,78 +1,128 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
+import ElectionCard from '../components/ElectionCard';
 
-export default function AdminDashboard() {
+export default function ActiveElectionsPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [elections, setElections] = useState([]);
+  const [filter, setFilter] = useState('all');
+  const [loading, setLoading] = useState(true);
+  const [togglingId, setTogglingId] = useState('');
+  const [error, setError] = useState('');
+
+  const dashboardPath =
+    user?.role === 'admin' ? '/admin/dashboard' : '/student/dashboard';
 
   useEffect(() => {
-    const fetchSummary = async () => {
+    const loadElections = async () => {
+      setLoading(true);
+      setError('');
       try {
-        const { data } = await api.get('/elections');
+        const query = filter === 'all' ? '' : `?status=${filter}`;
+        const { data } = await api.get(`/elections${query}`);
         setElections(data.elections || []);
       } catch (err) {
-        console.error(err);
+        setError(err.response?.data?.message || 'Failed to load elections');
+      } finally {
+        setLoading(false);
       }
     };
-    fetchSummary();
-  }, []);
+    loadElections();
+  }, [filter]);
 
-  const latestElection = elections[0];
+  const handleToggleStatus = async (election) => {
+    const nextStatus = election.status === 'open' ? 'closed' : 'open';
+    setTogglingId(String(election._id));
+    setError('');
+
+    try {
+      const { data } = await api.patch(`/elections/${election._id}/status`, {
+        status: nextStatus,
+      });
+      const updatedStatus = data.election?.status || nextStatus;
+
+      setElections((prev) =>
+        prev
+          .map((item) =>
+            item._id === election._id ? { ...item, status: updatedStatus } : item
+          )
+          .filter((item) => (filter === 'all' ? true : item.status === filter))
+      );
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to update election status');
+    } finally {
+      setTogglingId('');
+    }
+  };
 
   return (
     <div className="page-container">
-      <Header showProfile={false} />
+      <Header
+        title="Active Elections"
+        subtitle="Browse & manage campus polls"
+        backTo={dashboardPath}
+        backLabel="← Dashboard"
+      />
 
-      <div className="stack-lg">
-        <div className="card stack-md">
-          <div>
-            <span className="badge badge-open">ADMIN CONTROLS</span>
-            <h1 className="dashboard-title">Hello, {user?.name || 'Admin'}!</h1>
-            <p className="text-muted">
-              Manage elections, candidate lists, registered voters, and live results.
-            </p>
-          </div>
-          <Link to="/admin/elections/new" className="btn btn-primary btn-block">
-            + Create Election List
-          </Link>
+      <div className="pill-tabs">
+        {[
+          { key: 'all', label: 'All' },
+          { key: 'open', label: 'Voting Open' },
+          { key: 'closed', label: 'Voting Closed' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setFilter(tab.key)}
+            className={`pill-tab ${filter === tab.key ? 'active' : ''}`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {error && <div className="alert alert-danger">{error}</div>}
+
+      {loading ? (
+        <div className="card">
+          <p className="text-muted">Loading elections...</p>
         </div>
-
-        <div className="grid-2">
-          <Link to="/elections" className="card card-link">
-            <div className="stat-card-title">Active Elections</div>
-            <div className="text-xs">
-              {elections.length} total election{elections.length === 1 ? '' : 's'}
-            </div>
-          </Link>
-
-          <Link to="/admin/voters" className="card card-link">
-            <div className="stat-card-title">Voters List</div>
-            <div className="text-xs">View & manage voters</div>
-          </Link>
-        </div>
-
-        <div className="card stack-md">
-          <div>
-            <h2 className="section-title">Election Results</h2>
-            <p className="text-muted">
-              {latestElection
-                ? `Latest: ${latestElection.title} (${latestElection.totalVotes ?? 0} votes)`
-                : 'Create an election to start collecting votes.'}
-            </p>
-          </div>
-          {latestElection ? (
-            <Link to={`/elections/${latestElection._id}/results`} className="btn btn-dark btn-block">
-              View Results →
-            </Link>
-          ) : (
-            <Link to="/elections" className="btn btn-secondary btn-block">
-              Go to Elections
+      ) : elections.length === 0 ? (
+        <div className="card text-center stack-md">
+          <p className="text-muted">No elections match this filter right now.</p>
+          {user?.role === 'admin' && (
+            <Link to="/admin/elections/new" className="btn btn-primary">
+              + Create Election List
             </Link>
           )}
         </div>
+      ) : (
+        <div className="stack-md">
+          {elections.map((election) => (
+            <ElectionCard
+              key={election._id}
+              election={election}
+              userRole={user?.role}
+              onToggleStatus={handleToggleStatus}
+              toggling={togglingId === String(election._id)}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="stack-lg">
+        <button
+          type="button"
+          onClick={() => navigate(dashboardPath)}
+          className="btn btn-secondary btn-block"
+        >
+          ← Back to Dashboard
+        </button>
       </div>
     </div>
   );
