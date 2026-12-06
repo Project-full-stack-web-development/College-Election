@@ -1,0 +1,38 @@
+/* Design Tokens matching the Figma UI */
+:root {
+  --primary: #5b3df5;
+  --primary-hover: #4b2ee0;
+  --primary-soft: #f0edff;
+  --primary-gradient: linear-gradient(135deg, #5b3df5 0%, #7c3aed 100%);
+
+  --dark: #111322;
+  --dark-hover: #1e2238;
+
+  --bg-page: #f5f6fa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f3f9;
+
+  --text-primary: #14172a;
+  --text-muted: #6b7280;
+  --text-light: #9ca3af;
+
+  --border: #e5e7eb;
+  --border-focus: #5b3df5;
+
+  --success-bg: #e7f8ef;
+  --success-text: #15803d;
+
+  --warning-bg: #fef3c7;
+  --warning-text: #b45309;
+
+  --danger-bg: #fee2e2;
+  --danger-text: #dc2626;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 999px;
+
+  --shadow-card: 0 8px 24px rgba(17, 19, 34, 0.05);
+  --shadow-btn: 0 4px 12px rgba(91, 61, 245, 0.22);
+}

@@ -1,0 +1,22 @@
+/* Student & Admin Dashboards */
+.dashboard-title {
+  font-size: 1.32rem;
+  font-weight: 700;
+  margin: 2px 0;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.stat-card-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.featured-title {
+  font-weight: 700;
+  font-size: 0.98rem;
+}
