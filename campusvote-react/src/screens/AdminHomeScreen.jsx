@@ -1,15 +1,12 @@
 // Admin dashboard: total votes, stat tiles, quick actions and the list of elections.
-// Props: elections, voters, onToggle(id), onResults(id), onNavigate(screen), onLogout()
+// Props: elections, stats, onToggle(id), onSetResultsTime(id, value), onDeleteElection(id), onResults(id), onNavigate(screen), onLogout()
 import Icon from '../components/Icon.jsx';
 import StatTile from '../components/StatTile.jsx';
 import QuickAction from '../components/QuickAction.jsx';
 import AdminElectionCard from '../components/AdminElectionCard.jsx';
 
-export default function AdminHomeScreen({ elections, voters, onToggle, onResults, onNavigate, onLogout }) {
-  const totalVotes = elections.reduce(
-    (sum, election) => sum + election.candidates.reduce((s, c) => s + c.votes, 0),
-    0
-  );
+export default function AdminHomeScreen({ elections, stats, onToggle, onSetResultsTime, onDeleteElection, onResults, onNavigate, onLogout }) {
+  const totalVotes = elections.reduce((sum, election) => sum + (election.total || 0), 0);
   const openCount = elections.filter((e) => e.open).length;
 
   return (
@@ -31,13 +28,13 @@ export default function AdminHomeScreen({ elections, voters, onToggle, onResults
         <span className="pill wait">Live dashboard</span>
         <div style={{ fontSize: 13, opacity: 0.8, marginTop: 14 }}>Total votes cast</div>
         <h1 style={{ fontSize: 42 }}>{totalVotes}</h1>
-        <div style={{ marginTop: 8, fontSize: 13, opacity: 0.9 }}>68% turnout · {openCount} election open</div>
+        <div style={{ marginTop: 8, fontSize: 13, opacity: 0.9 }}>{stats.turnout}% turnout · {openCount} election open</div>
       </div>
 
       <div className="g mt" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-        <StatTile label="Voters" value={voters.length + 1236} />
-        <StatTile label="Face OK" value={842} color="var(--ok)" />
-        <StatTile label="Rejected" value={6} color="var(--bad)" />
+        <StatTile label="Voters" value={stats.voters} />
+        <StatTile label="Face OK" value={stats.faceOk} color="var(--ok)" />
+        <StatTile label="Rejected" value={stats.faceRejected} color="var(--bad)" />
       </div>
 
       <div className="row sp" style={{ marginTop: 20, padding: '0 4px' }}>
@@ -50,7 +47,14 @@ export default function AdminHomeScreen({ elections, voters, onToggle, onResults
       <h2>Manage elections</h2>
       <div className="g">
         {elections.map((election) => (
-          <AdminElectionCard key={election.id} election={election} onToggle={onToggle} onResults={onResults} />
+          <AdminElectionCard
+            key={election.id}
+            election={election}
+            onToggle={onToggle}
+            onSetResultsTime={onSetResultsTime}
+            onResults={onResults}
+            onDelete={onDeleteElection}
+          />
         ))}
       </div>
     </div>

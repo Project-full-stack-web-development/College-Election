@@ -3,19 +3,20 @@
 A student voting app with face verification, built with React (Vite) in plain JavaScript.
 
 ## Run it
-1. Open this folder in IntelliJ (File > Open).
-2. In the Terminal tab:
+This front end talks to the backend in the `backend` folder, so start the backend first
+(see the README in the main folder). Then:
+
+1. Open a second terminal in this folder (`campusvote-react`).
+2. Run:
        npm install
        npm run dev
-3. Open http://localhost:5173 (press F12 and click the phone icon for mobile view).
+3. Open http://localhost:5173
 
-It runs with demo data, so you do NOT need the backend or MongoDB.
-Login: any ID and password (student or admin tab).
+Login: S1001 / password (student) or admin01 / password (admin).
 
-### Connect to the Node/Express backend (optional)
-1. Start the backend (the other project) with `npm run dev` so it runs on port 3000.
-2. In `src/api.js` change `const DEMO_MODE = true;` to `false`.
-3. Log in with S1001 / password (student) or admin01 / password (admin).
+### Demo mode (no backend)
+In `src/api.js` change `const DEMO_MODE = false;` to `true`. The app then uses sample data in memory,
+which is handy for a quick demo without MongoDB.
 
 ---
 

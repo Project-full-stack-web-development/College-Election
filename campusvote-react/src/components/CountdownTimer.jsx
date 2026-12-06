@@ -2,12 +2,12 @@
 //
 // useState  keeps the current time.
 // useEffect starts a timer when the component appears and stops it when it disappears.
+//
+// Props: endTime   when voting ends, as a number of milliseconds
+//        onFinish  (optional) called once when the countdown reaches zero
 import { useState, useEffect } from 'react';
 
-export default function CountdownTimer() {
-  // Demo: the election ends 11 days and 4 hours from now.
-  // (With real data you would use the election's end date here.)
-  const [endTime] = useState(() => Date.now() + (11 * 24 + 4) * 60 * 60 * 1000);
+export default function CountdownTimer({ endTime, onFinish }) {
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
@@ -16,6 +16,13 @@ export default function CountdownTimer() {
   }, []);
 
   const secondsLeft = Math.max(0, Math.floor((endTime - now) / 1000));
+  const finished = secondsLeft === 0;
+
+  // Runs when "finished" changes to true
+  useEffect(() => {
+    if (finished && onFinish) onFinish();
+  }, [finished]);
+
   const boxes = [
     { value: Math.floor(secondsLeft / 86400), label: 'days' },
     { value: Math.floor((secondsLeft % 86400) / 3600), label: 'hrs' },

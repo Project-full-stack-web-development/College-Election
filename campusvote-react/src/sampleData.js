@@ -29,10 +29,10 @@ export const sampleElections = [
 ];
 
 export const sampleVoters = [
-  { pk: 1, name: 'Alexander', studentId: 'S1001', faceEnrolled: true },
-  { pk: 2, name: 'Daniel', studentId: 'S1002', faceEnrolled: true },
-  { pk: 3, name: 'Mimi', studentId: 'S1003', faceEnrolled: true },
-  { pk: 4, name: 'Kittu', studentId: 'S1004', faceEnrolled: false },
+  { pk: 1, name: 'Alexander', studentId: 'S1001', faceEnrolled: true, passwordSet: true },
+  { pk: 2, name: 'Daniel', studentId: 'S1002', faceEnrolled: true, passwordSet: true },
+  { pk: 3, name: 'Mimi', studentId: 'S1003', faceEnrolled: true, passwordSet: true },
+  { pk: 4, name: 'Kittu', studentId: 'S1004', faceEnrolled: false, passwordSet: true },
 ];
 
 // Elections this student has already voted in

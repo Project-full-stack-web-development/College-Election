@@ -4,8 +4,8 @@
 //   3. passes data and functions down to the screens as props
 import { useState, useEffect } from 'react';
 import {
-  login, getElections, getVotedIds, castVote,
-  createElection, toggleElection, getVoters, addVoter, deleteVoter,
+  login, register, logout, getMe, getStats, getElections, getVotedIds, castVote,
+  createElection, toggleElection, setResultsTime, deleteElection, getVoters, addVoter, deleteVoter,
 } from './api.js';
 import { sampleNotifications } from './sampleData.js';
 
@@ -35,6 +35,8 @@ const screensWithNav = [
 export default function App() {
   // ----- state: data that can change and makes the screen update -----
   const [user, setUser] = useState(null);                 // { name, role } after login
+  const [me, setMe] = useState(null);                     // full profile from the backend
+  const [stats, setStats] = useState({ voters: 0, turnout: 0, faceOk: 0, faceRejected: 0 });
   const [screen, setScreen] = useState('login');          // which screen is showing
   const [elections, setElections] = useState([]);
   const [votedIds, setVotedIds] = useState([]);           // elections this student voted in
@@ -62,6 +64,8 @@ export default function App() {
 
   // Load fresh data from the backend (or demo data)
   async function loadData(role) {
+    setMe(await getMe(role));
+    setStats(await getStats());
     setElections(await getElections());
     if (role === 'admin') setVoters(await getVoters());
     else setVotedIds(await getVotedIds());
@@ -85,6 +89,7 @@ export default function App() {
   function navigate(name) {
     if (name === 'results') setResultsId(null);
     setScreen(name);
+    if (user) loadData(user.role); // refresh, so elections that just ended show as closed
   }
 
   function openResults(electionId) {
@@ -93,18 +98,32 @@ export default function App() {
   }
 
   // ----- what happens when the user does something -----
+  // Shared by login and register: load the data and open the right home screen
+  async function enterApp(loggedInUser) {
+    setUser(loggedInUser);
+    await loadData(loggedInUser.role);
+    setScreen(loggedInUser.role === 'admin' ? 'adminHome' : 'home');
+  }
+
   async function handleLogin(id, password, role) {
     try {
-      const loggedInUser = await login(id, password, role);
-      setUser(loggedInUser);
-      await loadData(loggedInUser.role);
-      setScreen(loggedInUser.role === 'admin' ? 'adminHome' : 'home');
+      await enterApp(await login(id, password, role));
+    } catch (error) {
+      showMessage(error.message);
+    }
+  }
+
+  // A student sets their own password for the first time
+  async function handleRegister(id, name, password) {
+    try {
+      await enterApp(await register(id, name, password));
     } catch (error) {
       showMessage(error.message);
     }
   }
 
   function handleLogout() {
+    logout();
     setUser(null);
     setScreen('login');
   }
@@ -116,10 +135,11 @@ export default function App() {
   }
 
   // Step 2: face matched, so show the ballot
-  function faceCheckPassed() {
+  async function faceCheckPassed() {
     setShowFaceCheck(false);
     setFaceVerified(true);
     setScreen('vote');
+    setMe(await getMe(user.role)); // the first scan registers the face, so refresh the profile
   }
 
   // Step 3: student picked a candidate and pressed Submit
@@ -137,6 +157,11 @@ export default function App() {
       setScreen('done');
     } catch (error) {
       showMessage(error.message);
+      // Refresh. If the election is no longer open (for example the deadline just passed), go back to the list.
+      const fresh = await getElections();
+      setElections(fresh);
+      const stillOpen = fresh.find((e) => e.id === currentElection.id && e.state === 'open');
+      if (!stillOpen) setScreen('elections');
     }
   }
 
@@ -145,12 +170,37 @@ export default function App() {
       showMessage('Add a title and two candidates');
       return;
     }
+    if (!data.endDate) {
+      showMessage('Choose when voting ends');
+      return;
+    }
+    if (!data.resultsAt) {
+      showMessage('Choose when to release the results');
+      return;
+    }
+    const start = data.startDate ? new Date(data.startDate) : null;
+    const end = data.endDate ? new Date(data.endDate) : null;
+    const release = data.resultsAt ? new Date(data.resultsAt) : null;
+    if (end && end <= new Date()) {
+      showMessage('The end time has already passed');
+      return;
+    }
+    if (start && end && end <= start) {
+      showMessage('The end time must be after the start time');
+      return;
+    }
+    if (release && end && release < end) {
+      showMessage('Results cannot be released before voting ends');
+      return;
+    }
     const worked = await run(() => createElection(data), 'Election created');
     if (worked) setScreen('adminHome');
   }
 
   const handleToggle = (id) => run(() => toggleElection(id), 'Election updated');
-  const handleAddVoter = (name) => run(() => addVoter(name), 'Voter added');
+  const handleSetResultsTime = (id, value) => run(() => setResultsTime(id, value), 'Release time saved');
+  const handleDeleteElection = (id) => run(() => deleteElection(id), 'Election deleted');
+  const handleAddVoter = (name, studentId) => run(() => addVoter(name, studentId), 'Voter added');
   const handleDeleteVoter = (pk) => run(() => deleteVoter(pk), 'Voter removed');
 
   // ----- what to show on the screen -----
@@ -158,10 +208,10 @@ export default function App() {
 
   return (
     <div className="app">
-      {screen === 'login' && <LoginScreen onLogin={handleLogin} />}
+      {screen === 'login' && <LoginScreen onLogin={handleLogin} onRegister={handleRegister} />}
 
       {screen === 'home' && (
-        <HomeScreen elections={elections} votedIds={votedIds} onVote={startVoting} onNavigate={navigate} />
+        <HomeScreen me={me} stats={stats} elections={elections} votedIds={votedIds} onVote={startVoting} onNavigate={navigate} />
       )}
 
       {screen === 'elections' && (
@@ -187,6 +237,7 @@ export default function App() {
 
       {screen === 'profile' && (
         <ProfileScreen
+          me={me}
           faceVerified={faceVerified}
           history={history}
           dark={dark}
@@ -198,8 +249,10 @@ export default function App() {
       {screen === 'adminHome' && (
         <AdminHomeScreen
           elections={elections}
-          voters={voters}
+          stats={stats}
           onToggle={handleToggle}
+          onSetResultsTime={handleSetResultsTime}
+          onDeleteElection={handleDeleteElection}
           onResults={openResults}
           onNavigate={navigate}
           onLogout={handleLogout}
@@ -210,6 +263,8 @@ export default function App() {
         <AdminElectionsScreen
           elections={elections}
           onToggle={handleToggle}
+          onSetResultsTime={handleSetResultsTime}
+          onDeleteElection={handleDeleteElection}
           onResults={openResults}
           onBack={() => setScreen('adminHome')}
         />
@@ -223,7 +278,7 @@ export default function App() {
 
       {showNav && <BottomNav role={user.role} current={screen} onNavigate={navigate} />}
 
-      {showFaceCheck && <FaceVerifyModal onSuccess={faceCheckPassed} onCancel={() => setShowFaceCheck(false)} />}
+      {showFaceCheck && <FaceVerifyModal enrolled={me.faceEnrolled} onSuccess={faceCheckPassed} onCancel={() => setShowFaceCheck(false)} />}
 
       <Toast message={message} />
     </div>

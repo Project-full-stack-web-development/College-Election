@@ -1,5 +1,5 @@
 // Form to create a new election.
-// Props: onCreate({ title, position, academicYear, startDate, endDate, description, candidates })
+// Props: onCreate({ title, position, academicYear, startDate, endDate, resultsAt, description, candidates })
 import { useState } from 'react';
 import Header from '../components/Header.jsx';
 
@@ -9,6 +9,7 @@ export default function CreateElectionScreen({ onCreate }) {
   const [academicYear, setAcademicYear] = useState('All years');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [resultsAt, setResultsAt] = useState('');
   const [description, setDescription] = useState('');
   const [names, setNames] = useState(['', '']); // starts with two empty candidate boxes
 
@@ -25,7 +26,7 @@ export default function CreateElectionScreen({ onCreate }) {
 
   function submit() {
     const candidates = names.map((n) => n.trim()).filter((n) => n !== ''); // remove empty boxes
-    onCreate({ title, position, academicYear, startDate, endDate, description, candidates });
+    onCreate({ title, position, academicYear, startDate, endDate, resultsAt, description, candidates });
   }
 
   return (
@@ -46,16 +47,17 @@ export default function CreateElectionScreen({ onCreate }) {
         <option>3rd year</option>
       </select>
 
-      <div className="row">
-        <div style={{ flex: 1 }}>
-          <label>Start date</label>
-          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        </div>
-        <div style={{ flex: 1 }}>
-          <label>End date</label>
-          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-        </div>
-      </div>
+      <label>Voting starts (date and time)</label>
+      <input type="datetime-local" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+
+      <label>Voting ends (date and time)</label>
+      <input type="datetime-local" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+
+      <label>Release results to students at (date and time)</label>
+      <input type="datetime-local" value={resultsAt} onChange={(e) => setResultsAt(e.target.value)} />
+      <p className="mut" style={{ marginTop: 6 }}>
+        Nobody can see any results before this time. It must be after voting ends.
+      </p>
 
       <label>Description</label>
       <textarea rows="2" value={description} onChange={(e) => setDescription(e.target.value)} />

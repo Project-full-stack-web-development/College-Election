@@ -3,21 +3,29 @@
 // The popup has 4 steps, stored in the "step" state:
 //   'ask'  -> explains and has an "Open camera" button
 //   'scan' -> camera is on, scanning
-//   'ok'   -> face matched, "Continue" button
+//   'ok'   -> face matched (or registered), "Continue" button
 //   'fail' -> face did not match, "Try again" button
 //
-// Props: onSuccess (called when the student presses Continue), onCancel
+// How the check works:
+//   1. The camera picture is turned into 128 numbers (faceRecognition.js)
+//   2. Those numbers are sent to the backend (api.verifyFace)
+//   3. The backend registers the face (first time) or compares it (next times)
+//
+// Props: enrolled (does the student already have a registered face?), onSuccess, onCancel
 import { useState, useRef, useEffect } from 'react';
 import Icon from './Icon.jsx';
 import { verifyFace } from '../api.js';
+import { loadModels, getDescriptor } from '../faceRecognition.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export default function FaceVerifyModal({ onSuccess, onCancel }) {
+export default function FaceVerifyModal({ enrolled, onSuccess, onCancel }) {
   const [step, setStep] = useState('ask');
   const [statusText, setStatusText] = useState('Starting...');
   const [hasCamera, setHasCamera] = useState(false);
   const [confidence, setConfidence] = useState('');
+  const [registered, setRegistered] = useState(false);
+  const [failMessage, setFailMessage] = useState('');
 
   // useRef keeps a value between renders without causing a re-render.
   const videoRef = useRef(null);  // the <video> element
@@ -42,41 +50,37 @@ export default function FaceVerifyModal({ onSuccess, onCancel }) {
     }
   }, [hasCamera, step]);
 
-  // Take a picture from the video and return it as text (base64).
-  function takePhoto() {
-    const video = videoRef.current;
-    if (!video || !video.videoWidth) return '';
-    const canvas = document.createElement('canvas');
-    canvas.width = 320;
-    canvas.height = 240;
-    canvas.getContext('2d').drawImage(video, 0, 0, 320, 240);
-    return canvas.toDataURL('image/jpeg', 0.7);
-  }
-
   async function startScan() {
     setStep('scan');
-    setStatusText('Starting...');
+    setStatusText('Starting camera...');
 
     try {
       streamRef.current = await navigator.mediaDevices.getUserMedia({ video: true });
       setHasCamera(true);
     } catch (error) {
-      setHasCamera(false); // no camera or permission denied: we run a demo scan
+      setHasCamera(false); // no camera or permission denied
     }
 
-    setStatusText('Detecting face...');
-    await wait(1000);
-    setStatusText('Checking liveness...');
-    await wait(1000);
-    setStatusText('Matching with your student record...');
-    await wait(1200);
+    setStatusText('Loading face recognition...');
+    const ready = await loadModels(); // downloads the face models the first time (a few seconds)
 
-    const photo = takePhoto();
+    setStatusText('Detecting face...');
+    await wait(1200); // give the camera a moment to focus
+
+    setStatusText(enrolled ? 'Matching with your student record...' : 'Registering your face...');
+    const descriptor = ready ? await getDescriptor(videoRef.current) : null;
     stopCamera();
 
-    const result = await verifyFace(photo); // asks the backend (or demo) if the face matches
-    setConfidence(result.confidence || '');
-    setStep(result.match ? 'ok' : 'fail');
+    try {
+      const result = await verifyFace(descriptor); // the backend decides if it matches
+      setConfidence(result.confidence || '');
+      setRegistered(Boolean(result.registered));
+      setFailMessage(result.message || '');
+      setStep(result.match ? 'ok' : 'fail');
+    } catch (error) {
+      setFailMessage(error.message);
+      setStep('fail');
+    }
   }
 
   return (
@@ -87,9 +91,11 @@ export default function FaceVerifyModal({ onSuccess, onCancel }) {
             <div className="av" style={{ margin: '0 auto 12px', width: 64, height: 64, borderRadius: 20 }}>
               <Icon name="camera" />
             </div>
-            <h1 style={{ fontSize: 22 }}>Verify it's you</h1>
+            <h1 style={{ fontSize: 22 }}>{enrolled ? "Verify it's you" : 'Register your face'}</h1>
             <p className="mut" style={{ margin: '8px 0 18px' }}>
-              Before you vote, look at the camera. We match your face with your student record.
+              {enrolled
+                ? 'Before you vote, look at the camera. We match your face with your student record.'
+                : 'This is your first vote. Look at the camera so we can save your face for future checks.'}
             </p>
             <button className="btn" onClick={startScan}>Open camera</button>
             <button className="btn ghost" style={{ marginTop: 10 }} onClick={onCancel}>Cancel</button>
@@ -105,7 +111,7 @@ export default function FaceVerifyModal({ onSuccess, onCancel }) {
             <div style={{ fontWeight: 700 }}>{statusText}</div>
             {!hasCamera && (
               <p className="mut" style={{ fontSize: 12, marginTop: 8 }}>
-                Camera is not available, so this is a demo scan.
+                Camera is not available. Allow camera access in your browser.
               </p>
             )}
             <button className="btn ghost" style={{ marginTop: 14 }} onClick={onCancel}>Cancel</button>
@@ -117,9 +123,11 @@ export default function FaceVerifyModal({ onSuccess, onCancel }) {
             <div className="ok" style={{ margin: '6px auto 14px', width: 84, height: 84 }}>
               <Icon name="check" />
             </div>
-            <h1 style={{ fontSize: 22 }}>Face matched</h1>
+            <h1 style={{ fontSize: 22 }}>{registered ? 'Face registered' : 'Face matched'}</h1>
             <p className="mut" style={{ margin: '8px 0 18px' }}>
-              {confidence && confidence + '% match. '}You can now vote.
+              {registered && 'Your face is saved. '}
+              {confidence && confidence + '% match. '}
+              You can now vote.
             </p>
             <button className="btn" onClick={onSuccess}>Continue to ballot</button>
           </>
@@ -129,7 +137,7 @@ export default function FaceVerifyModal({ onSuccess, onCancel }) {
           <>
             <h1 style={{ fontSize: 22 }}>Face not matched</h1>
             <p className="mut" style={{ margin: '8px 0 18px' }}>
-              We could not confirm your identity. Try again in good light.
+              {failMessage || 'We could not confirm your identity. Try again in good light.'}
             </p>
             <button className="btn" onClick={() => setStep('ask')}>Try again</button>
             <button className="btn ghost" style={{ marginTop: 10 }} onClick={onCancel}>Cancel</button>

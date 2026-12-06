@@ -5,17 +5,22 @@
 import StatusPill from './StatusPill.jsx';
 
 export default function ElectionCard({ election, hasVoted, onVote }) {
-  const canVote = election.open && !hasVoted;
+  const canVote = election.state === 'open' && !hasVoted;
 
   let buttonText = 'Cast your vote';
-  if (!election.open) buttonText = 'Voting closed';
+  if (election.state === 'closed') buttonText = 'Voting closed';
+  else if (election.state === 'upcoming') buttonText = 'Not open yet';
   else if (hasVoted) buttonText = 'You have voted';
+
+  let note = 'Voting ended';
+  if (election.state === 'open') note = 'Ends ' + election.deadline;
+  if (election.state === 'upcoming') note = 'Opens ' + election.startsOn;
 
   return (
     <div className="card">
       <div className="row sp">
-        <StatusPill open={election.open} />
-        <span className="mut">{election.open ? 'Ends ' + election.deadline : 'Voting ended'}</span>
+        <StatusPill state={election.state} />
+        <span className="mut">{note}</span>
       </div>
       <h2 style={{ margin: '12px 0 2px' }}>{election.title}</h2>
       <div className="mut">Position: {election.position}</div>

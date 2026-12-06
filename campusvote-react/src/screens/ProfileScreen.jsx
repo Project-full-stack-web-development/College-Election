@@ -1,14 +1,14 @@
 // The student's profile: details, status, dark mode switch, voting history and log out.
-// Props: faceVerified, history, dark, onToggleDark(), onLogout()
+// Props: me, faceVerified, history, dark, onToggleDark(), onLogout()
 import Header from '../components/Header.jsx';
 import Icon from '../components/Icon.jsx';
 import Switch from '../components/Switch.jsx';
 
-export default function ProfileScreen({ faceVerified, history, dark, onToggleDark, onLogout }) {
+export default function ProfileScreen({ me, faceVerified, history, dark, onToggleDark, onLogout }) {
   const details = [
-    ['Email', 'student@college.edu'],
-    ['Department', 'Computer Science'],
-    ['Academic year', '2nd year'],
+    ['Email', me.email],
+    ['Department', me.department],
+    ['Academic year', me.academicYear],
   ];
 
   return (
@@ -16,12 +16,12 @@ export default function ProfileScreen({ faceVerified, history, dark, onToggleDar
       <Header title="My profile" />
 
       <div className="card" style={{ textAlign: 'center' }}>
-        <div className="av" style={{ width: 76, height: 76, margin: '0 auto 10px', fontSize: 24 }}>ST</div>
-        <h2>Student Name</h2>
-        <div className="mut">S1001 · Computer Science</div>
-        <span className="pill open row" style={{ display: 'inline-flex', gap: 6, marginTop: 10 }}>
+        <div className="av" style={{ width: 76, height: 76, margin: '0 auto 10px', fontSize: 24 }}>{me.name.slice(0, 2).toUpperCase()}</div>
+        <h2>{me.name}</h2>
+        <div className="mut">{me.studentId} · {me.department}</div>
+        <span className={'pill row ' + (me.faceEnrolled ? 'open' : 'closed')} style={{ display: 'inline-flex', gap: 6, marginTop: 10 }}>
           <Icon name="camera" />
-          Face ID enrolled
+          {me.faceEnrolled ? 'Face ID enrolled' : 'Face ID not enrolled yet'}
         </span>
       </div>
 
