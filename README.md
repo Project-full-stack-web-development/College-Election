@@ -1,5 +1,5 @@
 # CampusVote – College Election App (React + Node.js + MongoDB)
-
+https://www.figma.com/design/7wg0wKvUw2EtuNnDuAlvyv/Untitled?node-id=0-1&t=EnNKsUEFMJZlNccZ-0
 Student voting app with face verification.
 
     College-Election/
